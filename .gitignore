@@ -1,0 +1,3 @@
+node_modules/
+vault.db
+server_secret.key

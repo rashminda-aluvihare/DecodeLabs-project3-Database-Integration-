@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CYBERVAULT // Secure Relational Persistence</title>
+  <!-- Google Fonts for futuristic cyberpunk aesthetic -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Space+Grotesk:wght@300;400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  
+  <header class="navbar">
+    <div class="logo">
+      <span class="glow-text">CYBERVAULT</span>
+      <span class="version">v3.0.0</span>
+    </div>
+    <div class="user-status" id="nav-user-status">
+      <span class="status-indicator offline"></span>
+      <span class="status-text">OFFLINE</span>
+    </div>
+  </header>
+
+  <main class="dashboard-grid">
+    <!-- LEFT SIDE: VAULT OPERATIONS -->
+    <section class="panel-column left-panel">
+      
+      <!-- AUTH PANEL -->
+      <div id="auth-panel" class="glass-card active">
+        <h2 class="section-title">SECURITY GATEWAY</h2>
+        <p class="section-desc">Authenticate to establish secure session encryption keys.</p>
+        
+        <div class="tabs">
+          <button class="tab-btn active" onclick="switchAuthTab('login')">LOGIN</button>
+          <button class="tab-btn" onclick="switchAuthTab('register')">CREATE IDENTITY</button>
+        </div>
+
+        <!-- Login Form -->
+        <form id="login-form" class="auth-form active" onsubmit="handleAuth(event, 'login')">
+          <div class="input-group">
+            <label for="login-email">Email Address</label>
+            <input type="email" id="login-email" required placeholder="agent@decodelabs.io">
+          </div>
+          <div class="input-group">
+            <label for="login-password">Master Password</label>
+            <input type="password" id="login-password" required placeholder="••••••••••••">
+          </div>
+          <button type="submit" class="btn-primary">DECRYPT VAULT</button>
+        </form>
+
+        <!-- Register Form -->
+        <form id="register-form" class="auth-form" onsubmit="handleAuth(event, 'register')">
+          <div class="input-group">
+            <label for="reg-username">Username <span class="constraint-note">(min 3 chars)</span></label>
+            <input type="text" id="reg-username" placeholder="neo_matrix">
+          </div>
+          <div class="input-group">
+            <label for="reg-email">Email Address <span class="constraint-note">(must contain @)</span></label>
+            <input type="email" id="reg-email" placeholder="agent@decodelabs.io">
+          </div>
+          <div class="input-group">
+            <label for="reg-password">Master Password</label>
+            <input type="password" id="reg-password" placeholder="••••••••••••">
+          </div>
+          <button type="submit" class="btn-primary glow-button">REGISTER IDENTITY</button>
+        </form>
+        
+        <div id="auth-error" class="alert error hidden"></div>
+        <div id="auth-success" class="alert success hidden"></div>
+      </div>
+
+      <!-- CREDENTIALS WORKSPACE PANEL (Hidden until logged in) -->
+      <div id="workspace-panel" class="glass-card hidden">
+        <div class="workspace-header">
+          <h2 class="section-title">SECURE CREDENTIALS</h2>
+          <button onclick="showAddModal()" class="btn-action">+ ADD ITEM</button>
+        </div>
+        
+        <div class="search-bar">
+          <input type="text" id="vault-search" placeholder="Filter vault items..." oninput="renderVaultItems()">
+          <select id="tag-filter" onchange="renderVaultItems()">
+            <option value="">All Tags</option>
+          </select>
+        </div>
+
+        <div id="vault-list" class="vault-list">
+          <div class="loading-placeholder">Initializing secure pipeline...</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- RIGHT SIDE: TELEMETRY & LIVE DATABASE TERMINAL -->
+    <section class="panel-column right-panel">
+      <!-- SYSTEM METRICS CARD -->
+      <div class="glass-card compact">
+        <h2 class="section-title tracking">TELEMETRY & CRYPTO SHIELD</h2>
+        <div class="metrics-grid">
+          <div class="metric-item">
+            <span class="metric-label">ENCRYPTION ENGINES</span>
+            <span class="metric-value text-glow-green">AES-256-GCM // BCRYPT</span>
+          </div>
+          <div class="metric-item">
+            <span class="metric-label">SQL INJECTION PROTECTION</span>
+            <span class="metric-value text-glow-green">PARAM BINDINGS ONLY</span>
+          </div>
+          <div class="metric-item">
+            <span class="metric-label">REFERENTIAL GEOMETRY</span>
+            <span class="metric-value text-glow-purple">SQLite 1:N & M:N (CASCADE)</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- SQL INJECTION SANDBOX CARD -->
+      <div class="glass-card compact sandbox-panel">
+        <h3 class="section-title tracking">SQL INJECTION SIMULATOR</h3>
+        <p class="section-desc">Test the integrity of our query bindings by injecting raw SQL inputs below.</p>
+        <div class="sandbox-input-row">
+          <input type="text" id="sandbox-query" placeholder="e.g. ' OR 1=1 --  or  admin' --">
+          <button onclick="runSandboxTest()" class="btn-warning">SIMULATE</button>
+        </div>
+        <div id="sandbox-result" class="sandbox-result-box hidden">
+          <div class="sandbox-header">
+            <span>Query Integrity Shield Active</span>
+            <span class="badge safe">SECURE</span>
+          </div>
+          <p id="sandbox-result-text"></p>
+        </div>
+      </div>
+
+      <!-- LIVE SQL TERMINAL LOG -->
+      <div class="glass-card terminal-card flex-grow">
+        <div class="terminal-header">
+          <div class="terminal-title">
+            <span class="status-dot pulsing"></span>
+            <span>LIVE SQL EXECUTION LOGGER</span>
+          </div>
+          <button onclick="clearLogs()" class="btn-clear">CLEAR CONSOLE</button>
+        </div>
+        <div class="terminal-body" id="sql-console">
+          <div class="terminal-line system-line">[SYSTEM] Database pipeline connected. Watching PRAGMAs & queries...</div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ADD / EDIT CREDENTIAL MODAL -->
+  <div id="vault-modal" class="modal hidden">
+    <div class="modal-content glass-card">
+      <div class="modal-header">
+        <h3 id="modal-title">ADD SECURE CREDENTIAL</h3>
+        <button onclick="closeModal()" class="btn-close">&times;</button>
+      </div>
+      <form id="vault-form" onsubmit="handleSaveVaultItem(event)">
+        <input type="hidden" id="item-id">
+        <div class="input-group">
+          <label for="item-title">Title *</label>
+          <input type="text" id="item-title" required placeholder="e.g. DecodeLabs Portal">
+        </div>
+        <div class="input-group">
+          <label for="item-username">Username or Email</label>
+          <input type="text" id="item-username" placeholder="e.g. neo_matrix">
+        </div>
+        <div class="input-group">
+          <label for="item-password">Password *</label>
+          <div class="password-wrapper">
+            <input type="password" id="item-password" required placeholder="••••••••••••">
+            <button type="button" class="btn-toggle-pass" onclick="toggleModalPasswordVisibility()">SHOW</button>
+          </div>
+        </div>
+        <div class="input-group">
+          <label for="item-url">Website URL</label>
+          <input type="text" id="item-url" placeholder="e.g. https://portal.decodelabs.io">
+        </div>
+        <div class="input-group">
+          <label for="item-tags">Tags <span class="constraint-note">(comma separated, many-to-many relationship)</span></label>
+          <input type="text" id="item-tags" placeholder="e.g. database, training, personal">
+        </div>
+        <div class="input-group">
+          <label for="item-note">Notes</label>
+          <textarea id="item-note" rows="3" placeholder="e.g. Shared training environment login details."></textarea>
+        </div>
+        
+        <div id="modal-error" class="alert error hidden"></div>
+        
+        <div class="modal-actions">
+          <button type="button" onclick="closeModal()" class="btn-secondary">CANCEL</button>
+          <button type="submit" class="btn-primary" id="btn-save-item">SAVE DATA</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <footer class="footer">
+    <p>DecodeLabs Industrial Training Program &bull; Project 3: Relational Persistence, Constraints, and Security SQL Protection</p>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
